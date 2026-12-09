@@ -1,0 +1,70 @@
+{
+  "_comment": [
+    "vm106 hosting config for escape -- MC 13274. Owner ruling 2026-12-09 (web UI) verbatim:",
+    "\"host this as sibbamala.com/escape\", attaching the single-file 3D math escape room",
+    "(sha256 803cf2c53c2d382967a3ee603164cbfb7fa94760491709e4ea35237489c620db, 60351 bytes).",
+    "Strict JSON: comments live ONLY in this _comment array (the vm106 renderer + reconciler",
+    "use no yaml lib). Schema owner: agent-town infra/vm106/repo-visibility-hosting/reconcile.py",
+    "+ DESIGN.md (+ mirror.py); this file fills the schema in and never redefines it.",
+    "LANE: the public-repo reconciler lane (same as noa / clonecraft). The repo is named",
+    "\"escape\" == the served name, so NO app-repos.yaml pin is needed and none was touched.",
+    "WHAT IS SERVED: the owner's HTML file committed VERBATIM as index.html -- one committed",
+    "byte change to the game is out of scope of this card. mirror.include lists only it; the",
+    "page pulls its own libraries from public CDNs (tailwind, three.js r128, Google Fonts),",
+    "so there are no local assets to mirror and mirror.py's cache-bust rewrites nothing",
+    "(prefix-safe by construction: every reference is either an absolute CDN URL or absent).",
+    "GATE: static app -- the page IS the product, so the probes read the SERVED page. Each",
+    "probe pins one of the ways a single-file three.js game serves 200 and renders nothing",
+    "while every generic check stays green (the estate's futurecraft/clonecraft black-page",
+    "class): renderer construction, the animation loop's self-reschedule AND its onload",
+    "bootstrap, the start button's wiring, and the raycaster picking that makes the crystals",
+    "clickable. require/forbid follow the estate pattern (honest copy pin + no internal IPs)."
+  ],
+  "name": "escape",
+  "type": "static",
+  "root": "apps/escape",
+  "title": "World Escape Room 3D",
+  "description": "3D-flyktspel i webbläsaren för Chloé, Hevin och Leyla: vrid kameran, samla mattetalen på de svävande kristallerna och lås upp portarna genom 8 länder. Välj karaktär, nivå och gangerna/delning -- allt i en enda HTML-fil med three.js.",
+  "tags": ["game", "3d", "threejs", "matte", "kids"],
+  "icon": "🌍",
+  "mirror": {
+    "include": ["/index.html"]
+  },
+  "gate": {
+    "require": [
+      "World Escape Room 3D",
+      "STARTA 3D ESCAPE ROOM"
+    ],
+    "forbid": [
+      "192.168.",
+      "Bearer "
+    ],
+    "min_bytes": 30000,
+    "product_probes": [
+      {
+        "name": "webgl-renderer-constructed",
+        "path": "",
+        "expect_status": 200,
+        "expect_contains": ["new THREE.WebGLRenderer({ antialias: true })"]
+      },
+      {
+        "name": "render-loop-bootstrapped",
+        "path": "",
+        "expect_status": 200,
+        "expect_contains": ["requestAnimationFrame(animate);", "initThree();", "animate();"]
+      },
+      {
+        "name": "start-button-wired",
+        "path": "",
+        "expect_status": 200,
+        "expect_contains": ["onclick=\"startGame()\"", "function startGame()"]
+      },
+      {
+        "name": "crystal-picking-wired",
+        "path": "",
+        "expect_status": 200,
+        "expect_contains": ["raycaster.intersectObjects(interactiveMeshes, false)"]
+      }
+    ]
+  }
+}

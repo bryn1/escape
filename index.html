@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Escape Room 3D – Chloé, Hevin & Leyla</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: #070b14;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+        .glass-ui {
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+        .char-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .char-card:hover {
+            transform: translateY(-6px) scale(1.03);
+        }
+        .char-selected {
+            border-color: #fbbf24 !important;
+            background: rgba(251, 191, 36, 0.16) !important;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+        }
+    </style>
+</head>
+<body class="text-slate-100">
+
+    <!-- 3D SCEN CONTAINER -->
+    <div id="canvas-container"></div>
+
+    <!-- ========================================================= -->
+    <!-- STARTSKÄRM: VÄLJ KARAKTÄR (Chloé, Hevin, Leyla) & LEVEL    -->
+    <!-- ========================================================= -->
+    <div id="setup-screen" class="fixed inset-0 bg-slate-950/88 backdrop-blur-md z-40 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-ui rounded-3xl max-w-4xl w-full p-5 sm:p-8 border-2 border-amber-400/50 my-auto">
+            <div class="text-center mb-6">
+                <span class="inline-block bg-amber-500/20 border border-amber-400/50 text-amber-300 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                    🌍 3D ESCAPE ROOM ADVENTURE • 8 LÄNDER
+                </span>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-300 via-rose-400 to-emerald-400 bg-clip-text text-transparent">
+                    WORLD ESCAPE ROOM 3D
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                    Välj din 3D-hjältinna och svårighetsgrad för att utforska rummen och låsa upp alla länder!
+                </p>
+            </div>
+
+            <!-- STEG 1: VÄLJ KARAKTÄR -->
+            <div class="mb-6">
+                <h2 class="font-display text-base sm:text-lg font-bold text-amber-300 mb-3 flex items-center gap-2">
+                    <span>1. Välj din karaktär (3D-avatar):</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <!-- Karaktär 1: Chloé -->
+                    <button id="char-chloe" onclick="selectCharacter('chloe')" class="char-card char-selected text-left bg-slate-900/90 border-2 border-slate-700 rounded-3xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-2xl shadow">🧁</span>
+                                <span class="text-xs font-bold bg-pink-500/20 text-pink-300 px-2.5 py-1 rounded-full">1. Chloé (Frankrike 🇫🇷)</span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white">Chloé – Macaron</h3>
+                            <p class="text-xs text-slate-300 mt-1">Fransk hallon-macaron med smörkrämsfyllning och litet jordgubbsbär på toppen!</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-bold text-amber-300">
+                            🧁 Bakelse från Frankrike 🇫🇷
+                        </div>
+                    </button>
+
+                    <!-- Karaktär 2: Hevin -->
+                    <button id="char-hevin" onclick="selectCharacter('hevin')" class="char-card text-left bg-slate-900/90 border-2 border-slate-700 rounded-3xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-yellow-500 to-emerald-500 flex items-center justify-center text-2xl shadow">🥮</span>
+                                <span class="text-xs font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full">2. Hevin (Kurdistan ☀️)</span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white">Hevin – Kleicha</h3>
+                            <p class="text-xs text-slate-300 mt-1">Gyllene kurdisk Kleicha-bakelse fylld med dadlar, kardemumma och en Roj-sol i glasyr.</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-bold text-emerald-300">
+                            🥮 Bakelse från Kurdistan ☀️
+                        </div>
+                    </button>
+
+                    <!-- Karaktär 3: Leyla -->
+                    <button id="char-leyla" onclick="selectCharacter('leyla')" class="char-card text-left bg-slate-900/90 border-2 border-slate-700 rounded-3xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-amber-500 flex items-center justify-center text-2xl shadow">🍯</span>
+                                <span class="text-xs font-bold bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-full">3. Leyla (Turkiet 🇹🇷)</span>
+                            </div>
+                            <h3 class="font-display text-xl font-bold text-white">Leyla – Baklava</h3>
+                            <p class="text-xs text-slate-300 mt-1">Frasig turkisk pistasch-baklava med honungssirap och smaragdgrönt pistaschströssel.</p>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-800 text-[11px] font-bold text-purple-300">
+                            🍯 Bakelse från Turkiet 🇹🇷
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEG 2: VÄLJ LEVEL (SVÅRIGHETSGRAD) -->
+            <div class="mb-6">
+                <h2 class="font-display text-base sm:text-lg font-bold text-amber-300 mb-3">
+                    2. Välj Level / Svårighetsgrad:
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button id="lvl-1" onclick="selectLevel(1)" class="char-selected bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-emerald-400 text-base">⭐ Level 1: Utforskare</div>
+                        <p class="text-xs text-slate-300 mt-0.5">4 Länder (Kurdistan, Frankrike, Turkiet, Italien) • Ingen stress</p>
+                    </button>
+                    <button id="lvl-2" onclick="selectLevel(2)" class="bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-amber-400 text-base">⭐⭐ Level 2: Mästerdetektiv</div>
+                        <p class="text-xs text-slate-300 mt-0.5">6 Länder (+ Japan 🇯🇵 & Egypten 🇪🇬) • Svårare koder</p>
+                    </button>
+                    <button id="lvl-3" onclick="selectLevel(3)" class="bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-rose-400 text-base">⭐⭐⭐ Level 3: Världsmästare</div>
+                        <p class="text-xs text-slate-300 mt-0.5">Alla 8 Länder (+ Grekland 🇬🇷 & Spanien 🇪🇸) • Tidsutmaning!</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEG 3: VÄLJ MATTELÄGE (3 NIVÅER) -->
+            <div class="mb-6">
+                <h2 class="font-display text-base sm:text-lg font-bold text-amber-300 mb-3">
+                    3. Välj Matte-utmaning för koden:
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button id="math-mult" onclick="selectMathMode('mult')" class="char-selected bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-sky-400 text-base">✖️ Level 1: Gånger</div>
+                        <p class="text-xs text-slate-300 mt-0.5">Multiplikationstabellen (t.ex. 3 × 3 = ?)</p>
+                    </button>
+                    <button id="math-div" onclick="selectMathMode('div')" class="bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-purple-400 text-base">➗ Level 2: Delat med</div>
+                        <p class="text-xs text-slate-300 mt-0.5">Division (t.ex. 24 ÷ 4 = ?)</p>
+                    </button>
+                    <button id="math-mix" onclick="selectMathMode('mix')" class="bg-slate-900/90 border-2 border-slate-700 rounded-2xl p-3.5 text-left transition">
+                        <div class="font-display font-bold text-emerald-400 text-base">🎲 Level 3: Blandad Matte</div>
+                        <p class="text-xs text-slate-300 mt-0.5">Gånger, delat, plus & minus blandat!</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEG 4: SÅ HÄR SPELAR DU (INSTRUKTIONER) -->
+            <div class="mb-6 bg-slate-900/90 border border-amber-400/40 rounded-2xl p-4">
+                <h2 class="font-display text-sm sm:text-base font-bold text-amber-300 mb-2.5 flex items-center gap-2">
+                    <span>📜 Så här spelar du (Instruktioner):</span>
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
+                    <div class="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-base">🔄</span>
+                        <div><strong class="text-white">1. Vrid 3D-kameran:</strong> Dra med musen eller fingret på skärmen för att titta runt i rummet – ett föremål är gömt vid sidoväggen!</div>
+                    </div>
+                    <div class="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-base">💎</span>
+                        <div><strong class="text-white">2. Klicka på kristallerna:</strong> Tryck på de 5 svävande kristallerna så åker din 3D-bakelse dit och samlar mattetalen.</div>
+                    </div>
+                    <div class="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-base">🧮</span>
+                        <div><strong class="text-white">3. Räkna ut 4 siffror:</strong> Lös mattetalen och kolla det femte föremålet för att se i vilken ordning siffrorna ska stå.</div>
+                    </div>
+                    <div class="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+                        <span class="text-base">🔓</span>
+                        <div><strong class="text-white">4. Lås upp porten:</strong> Skriv in den 4-siffriga koden längst ner och tryck på <em>Lås upp</em> (eller använd 💡 Ledtråd vid behov).</div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 hover:brightness-110 text-white font-display font-bold text-lg sm:text-xl rounded-2xl shadow-xl transition transform active:scale-95">
+                🚀 STARTA 3D ESCAPE ROOM
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HUD OVERLAY (UNDER SPELETS GÅNG)                          -->
+    <!-- ========================================================= -->
+    <header id="game-hud" class="fixed top-3 left-3 right-3 z-20 hidden flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <div class="glass-ui px-4 py-2 rounded-2xl flex items-center gap-3 pointer-events-auto">
+            <span id="hud-char-badge" class="text-2xl">🇫🇷</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 id="hud-country-title" class="font-display text-base sm:text-lg font-bold text-amber-300">Kurdistan</h2>
+                    <span id="hud-level-badge" class="text-[10px] font-bold uppercase bg-white/10 px-2 py-0.5 rounded-full text-slate-200">Level 1</span>
+                </div>
+                <p id="hud-char-name" class="text-[11px] text-slate-300">Spelar som: Chloé • Klicka på 3D-piedestalerna!</p>
+            </div>
+        </div>
+
+        <!-- Länder-framsteg -->
+        <div id="hud-progress-pills" class="glass-ui px-3 py-1.5 rounded-2xl hidden md:flex items-center gap-1.5 pointer-events-auto">
+            <!-- Renderas med JS -->
+        </div>
+
+        <!-- Timer, Ledtråd & Byt gubbe -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <div class="glass-ui px-3 py-1.5 rounded-2xl text-center">
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">Tid</span>
+                <span id="hud-timer" class="font-display text-sm sm:text-base font-bold text-emerald-400">00:00</span>
+            </div>
+            <button onclick="showRoomHint()" class="glass-ui hover:bg-amber-500/20 px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold text-amber-300 transition">
+                💡 Ledtråd
+            </button>
+            <button onclick="returnToSetup()" class="glass-ui hover:bg-slate-800 px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-200 transition">
+                👧 Byt Gubbe/Level
+            </button>
+        </div>
+    </header>
+
+    <!-- BOTTENPANEL: LEDTRÅDAR & DÖRRLÅS -->
+    <footer id="game-footer" class="fixed bottom-3 left-3 right-3 z-20 hidden flex-col items-center gap-2 pointer-events-none">
+        <!-- Ledtråds-bälte -->
+        <div class="glass-ui max-w-4xl w-full px-4 py-2 rounded-2xl flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase text-amber-300">🎒 Samlade ledtrådar:</span>
+                <div id="hud-clues" class="flex flex-wrap gap-1.5">
+                    <span class="text-xs text-slate-400 italic">Vrid 3D-kameran och leta efter alla 5 gömda föremål i rummet...</span>
+                </div>
+            </div>
+            <span id="hud-status-msg" class="text-xs font-semibold text-emerald-300">Tips: Vissa föremål är gömda längs sidoväggarna – dra för att vrida kameran!</span>
+        </div>
+
+        <!-- Kodlås till 3D-dörren -->
+        <div class="glass-ui max-w-4xl w-full px-4 py-3 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-3 pointer-events-auto">
+            <div class="flex items-center gap-3">
+                <span id="hud-door-icon" class="text-3xl">🚪</span>
+                <div>
+                    <h3 id="hud-door-label" class="font-display text-sm sm:text-base font-bold text-white">Låst 3D-Port till nästa land</h3>
+                    <p class="text-xs text-slate-300">Skriv in 4-siffriga koden och lås upp!</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="door-code-input" type="text" maxlength="4" inputmode="numeric" placeholder="0000"
+                    class="w-32 text-center font-display text-2xl tracking-[0.35em] font-bold bg-slate-950 border-2 border-amber-400/70 focus:border-amber-300 focus:outline-none rounded-2xl py-2 px-3 text-white">
+                <button onclick="checkDoorCode()" class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:brightness-110 text-slate-950 font-display font-bold text-sm sm:text-base rounded-2xl shadow-lg transition active:scale-95">
+                    🔓 LÅS UPP
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: UNDERSÖK 3D-FÖREMÅL -->
+    <div id="object-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="glass-ui border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center">
+            <div id="obj-modal-emoji" class="text-6xl mb-3">☀️</div>
+            <h3 id="obj-modal-title" class="font-display text-2xl font-bold text-amber-300 mb-2">Föremål</h3>
+            <p id="obj-modal-desc" class="text-sm text-slate-200 leading-relaxed mb-4">Beskrivning...</p>
+            <div id="obj-modal-clue" class="bg-amber-500/20 border border-amber-400/50 rounded-2xl p-3 mb-5 text-amber-200 font-bold text-sm">
+                Ledtråd sparad!
+            </div>
+            <button onclick="closeObjectModal()" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold rounded-2xl transition">
+                Fortsätt utforska 3D-rummet 🔍
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: RUM KLART -->
+    <div id="next-room-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-ui border-2 border-emerald-400 rounded-3xl max-w-md w-full p-7 text-center">
+            <div class="text-6xl mb-3">🔓✨</div>
+            <h3 id="next-modal-title" class="font-display text-2xl sm:text-3xl font-bold text-emerald-400 mb-2">Dörren öppnades!</h3>
+            <p id="next-modal-desc" class="text-sm text-slate-200 mb-6">Snyggt jobbat!</p>
+            <button onclick="advanceToNextCountry()" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-display font-bold text-lg rounded-2xl shadow-lg hover:brightness-110 transition">
+                Gå vidare till nästa land ➡️
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL: SLUTVINST -->
+    <div id="victory-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-ui border-4 border-amber-400 rounded-3xl max-w-lg w-full p-8 text-center">
+            <div class="text-6xl mb-3">🏆🌍🎉</div>
+            <h2 id="win-headline" class="font-display text-3xl font-bold text-amber-300 mb-2">GRATTIS! DU KLARADE SPELET!</h2>
+            <p id="win-summary" class="text-sm text-slate-200 mb-5">Du har flytt från alla länder!</p>
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mb-6">
+                <span class="text-xs uppercase font-bold text-slate-400 block">Sluttid</span>
+                <span id="win-final-time" class="font-display text-3xl font-extrabold text-emerald-400">00:00</span>
+            </div>
+            <button onclick="returnToSetup()" class="w-full py-3.5 bg-gradient-to-r from-amber-500 via-rose-500 to-emerald-500 text-white font-display font-bold text-lg rounded-2xl shadow-lg hover:brightness-110 transition">
+                Välj ny gubbe eller högre Level 🔄
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================
+        // 1. LJUD-ENGINE (Web Audio API)
+        // =========================================================
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type = 'sine', duration = 0.14, delay = 0) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {}
+        }
+
+        // =========================================================
+        // 2. DATA: 3 KARAKTÄRER & 8 LÄNDER
+        // =========================================================
+        const CHARACTERS = {
+            chloe: {
+                id: 'chloe',
+                name: 'Chloé (Fransk Macaron)',
+                emoji: '🧁',
+                pastryType: 'macaron',
+                baseColor: 0xf472b6,   // Rosa macaron-skal
+                fillingColor: 0xfffbeb, // Vaniljsmörkräm
+                toppingColor: 0xe11d48 // Hallon/jordgubb på toppen
+            },
+            hevin: {
+                id: 'hevin',
+                name: 'Hevin (Kurdisk Kleicha)',
+                emoji: '🥮',
+                pastryType: 'kleicha',
+                baseColor: 0xd97706,   // Gyllengräddad Kleicha-deg
+                fillingColor: 0x78350f, // Dadel- & kardemummafyllning
+                toppingColor: 0xfacc15 // Gyllene Roj-sol
+            },
+            leyla: {
+                id: 'leyla',
+                name: 'Leyla (Turkisk Baklava)',
+                emoji: '🍯',
+                pastryType: 'baklava',
+                baseColor: 0xf59e0b,   // Gyllene filodeg med honung
+                fillingColor: 0x10b981, // Grön pistaschfyllning
+                toppingColor: 0x34d399 // Krossad pistasch på toppen
+            }
+        };
+
+        const COUNTRIES = [
+            {
+                id: 'kurdistan',
+                name: 'Kurdistan',
+                flag: '☀️',
+                wallColor: 0x7f1d1d,
+                floorColor: 0x14532d,
+                accentHex: 0xfacc15,
+                code: '7462',
+                hint: 'Räkna noga: 21/3 = 7, 4 färger, 3×2 = 6 eldar, och 2 tekannor → 7462.',
+                objects: [
+                    { id: 'k1', emoji: '☀️', title: 'Gyllene Roj-solen', desc: 'Solen har 21 strålar. Inskriptionen lyder: "Dela solens strålar med antalet årstider utom vintern (3)."', clue: '☀️ = 21 ÷ 3', color: 0xfacc15 },
+                    { id: 'k2', emoji: '🟥⬜🟩', title: 'Kurdisk Matta', desc: 'En vävd matta med lika många färger som väderstreck (rött, vitt, grönt, gult).', clue: '🧶 = Väderstrecken', color: 0xef4444 },
+                    { id: 'k3', emoji: '🔥', title: 'Newroz-eldarna', desc: 'På klippavsatsen brinner 3 eldar, och spegeln bakom dubblar lågorna!', clue: '🔥 = 3 × 2', color: 0xf97316 },
+                    { id: 'k4', emoji: '🫖', title: 'Kurdiskt Te (Çay)', desc: 'Två koppartekannor står bredvid ett par tofflor vid elden.', clue: '🫖 = Ett par', color: 0x10b981 },
+                    { id: 'k5', emoji: '📜', title: 'Gammalt Pergament', desc: 'Gömt vid sidoväggen! Koden läses i ordningen: ☀️ → 🧶 → 🔥 → 🫖', clue: 'Ordning: ☀️→🧶→🔥→🫖', color: 0xa855f7 }
+                ]
+            },
+            {
+                id: 'france',
+                name: 'Frankrike',
+                flag: '🇫🇷',
+                wallColor: 0x1e3a8a,
+                floorColor: 0x1e293b,
+                accentHex: 0x60a5fa,
+                code: '1889',
+                hint: 'Eiffeltornets invigningsår: (9×2 = 18), (12 - 4 = 8), romerskt IX = 9 → 1889.',
+                objects: [
+                    { id: 'f1', emoji: '🗼', title: 'Eiffeltornets Ritning', desc: 'Gustave Eiffels gåta: "Multiplicera antalet planeter i solsystemet (9 på den tiden) med 2."', clue: '🗼 = 9 × 2', color: 0x3b82f6 },
+                    { id: 'f2', emoji: '🧁', title: 'Ladurée Macarons', desc: 'En ask hade ett dussin (12) macarons, men Chloé åt upp 4 stycken!', clue: '🧁 = 12 - 4', color: 0xf472b6 },
+                    { id: 'f3', emoji: '🖼️', title: 'Mona Lisa Tavlan', desc: 'Bakom ramen står ett romerskt tal inristat: IX.', clue: '🖼️ = Romerskt IX', color: 0xfacc15 },
+                    { id: 'f4', emoji: '🥐', title: 'Bagerikvitto i Paris', desc: 'Ledtråd: "Sätt ihop det 4-siffriga årtalet då järntornet i Paris invigdes!"', clue: 'Ordning: 🗼 → 🧁 → 🖼️', color: 0xffffff },
+                    { id: 'f5', emoji: '🎭', title: 'Teatermask (Villospår!)', desc: 'På masken står siffran 0000 – men lappen bakom varnar: "Lita inte på masken!"', clue: '🎭 = Villospår!', color: 0x64748b }
+                ]
+            },
+            {
+                id: 'turkey',
+                name: 'Turkiet',
+                flag: '🇹🇷',
+                wallColor: 0x991b1b,
+                floorColor: 0x451a03,
+                accentHex: 0x38bdf8,
+                code: '7526',
+                hint: '7 Nazar-ögon, 5 Çay-glas, 2 halvmånar och 6 bitar baklava → 7526.',
+                objects: [
+                    { id: 't1', emoji: '🧿', title: 'Blå Nazar-amuletter', desc: 'Lika många blå skyddsögon som antalet dagar i en vecka.', clue: '🧿 = Dagar i veckan', color: 0x0284c7 },
+                    { id: 't2', emoji: '🫖', title: 'Turkiska Çay-glas', desc: 'Antalet tulpanformade teglas motsvarar fingrarna på en hand.', clue: '🫖 = Fingrar på en hand', color: 0xef4444 },
+                    { id: 't3', emoji: '🌙', title: 'Mosaiklyktor', desc: 'Två lysande halvmånar speglas i kopparfatet.', clue: '🌙 = Två månar', color: 0xfacc15 },
+                    { id: 't4', emoji: '🍯', title: 'Pistasch-Baklava', desc: 'En halv kartong ägg (6 bitar) gyllene baklava.', clue: '🍯 = Ett halvt dussin', color: 0x10b981 },
+                    { id: 't5', emoji: '🧭', title: 'Basar-kompassen', desc: 'Gömd i hörnet! Visar rätt ordning: 🧿 → 🫖 → 🌙 → 🍯', clue: 'Ordning: 🧿→🫖→🌙→🍯', color: 0xf43f5e }
+                ]
+            },
+            {
+                id: 'italy',
+                name: 'Italien',
+                flag: '🇮🇹',
+                wallColor: 0x065f46,
+                floorColor: 0x3f2e21,
+                accentHex: 0x34d399,
+                code: '3781',
+                hint: '3 färger i flaggan, Roms 7 kullar, 8 pizzaslices och 1 espresso → 3781.',
+                objects: [
+                    { id: 'i1', emoji: '🇮🇹', title: 'Italienska Trikoloren', desc: 'Antalet färger i den italienska flaggan.', clue: '🇮🇹 = Trikoloren', color: 0x10b981 },
+                    { id: 'i2', emoji: '🏛️', title: 'Karta över Rom', desc: 'Rom kallas "Staden på de ___ kullarna".', clue: '🏛️ = Roms kullar', color: 0xfacc15 },
+                    { id: 'i3', emoji: '🍕', title: 'Napolitansk Pizza', desc: 'En nygräddad pizza delad med 4 raka snitt rakt över (blir 8 bitar!).', clue: '🍕 = 4 snitt = ? bitar', color: 0xef4444 },
+                    { id: 'i4', emoji: '☕', title: 'Moka Espresso', desc: 'En enda stark dubbel-espresso på bardisken.', clue: '☕ = En enda kopp', color: 0xffffff },
+                    { id: 'i5', emoji: '🎻', title: 'Stradivarius-noter', desc: 'Notbladet avslöjar ordningen: 🇮🇹 → 🏛️ → 🍕 → ☕', clue: 'Ordning: 🇮🇹→🏛️→🍕→☕', color: 0x38bdf8 }
+                ]
+            },
+            {
+                id: 'japan',
+                name: 'Japan',
+                flag: '🇯🇵',
+                wallColor: 0x831843,
+                floorColor: 0x1f2937,
+                accentHex: 0xf472b6,
+                code: '5382',
+                hint: '5 kronblad på sakura, 3 Torii-portar, 8 sushi-bitar och 2 katana-svärd → 5382.',
+                objects: [
+                    { id: 'j1', emoji: '🌸', title: 'Sakura-gren', desc: 'Varje körsbärsblomma har lika många kronblad som en sjöstjärna har armar.', clue: '🌸 = Kronblad', color: 0xf472b6 },
+                    { id: 'j2', emoji: '⛩️', title: 'Röda Torii-portar', desc: 'Lika många heliga portar som sidor i en triangel.', clue: '⛩️ = Triangelns sidor', color: 0xef4444 },
+                    { id: 'j3', emoji: '🍣', title: 'Sushi-bricka', desc: 'Kocken har lagt upp lika många nigiri som en bläckfisk har armar.', clue: '🍣 = Bläckfiskarmar', color: 0xfacc15 },
+                    { id: 'j4', emoji: '⚔️', title: 'Samuraj-ställning', desc: 'Ett långt katana-svärd och ett kort wakizashi-svärd vilar här.', clue: '⚔️ = Två svärd', color: 0x38bdf8 },
+                    { id: 'j5', emoji: '🏮', title: 'Papperslyktan', desc: 'Lyktan lyser upp koden: 🌸 → ⛩️ → 🍣 → ⚔️', clue: 'Ordning: 🌸→⛩️→🍣→⚔️', color: 0xa855f7 }
+                ]
+            },
+            {
+                id: 'egypt',
+                name: 'Egypten',
+                flag: '🇪🇬',
+                wallColor: 0x92400e,
+                floorColor: 0x451a03,
+                accentHex: 0xfbbf24,
+                code: '3946',
+                hint: '3 pyramider, 9 skarabéer, 4 kanopkrukor och 6 hieroglyfer → 3946.',
+                objects: [
+                    { id: 'e1', emoji: '🏜️', title: 'Gizas Pyramider', desc: 'De stora pyramiderna i Giza är lika många som musketörerna.', clue: '🏜️ = Pyramiderna', color: 0xfbbf24 },
+                    { id: 'e2', emoji: '🪲', title: 'Gyllene Skarabéer', desc: 'Lika många heliga skalbaggar som en katt sägs ha liv.', clue: '🪲 = Kattens liv', color: 0x38bdf8 },
+                    { id: 'e3', emoji: '🏺', title: 'Faraos Krukor', desc: 'Lika många kanopkrukor som det finns sidor på en kvadrat.', clue: '🏺 = Kvadratens sidor', color: 0xf97316 },
+                    { id: 'e4', emoji: '📜', title: 'Papyrusrulle', desc: 'Antalet hieroglyfer är lika med antalet sidor på en vanlig tärning.', clue: '📜 = Tärningens sidor', color: 0x10b981 },
+                    { id: 'e5', emoji: '👁️', title: 'Horus Öga', desc: 'Gömt i skuggan! Ordning: 🏜️ → 🪲 → 🏺 → 📜', clue: 'Ordning: 🏜️→🪲→🏺→📜', color: 0xef4444 }
+                ]
+            },
+            {
+                id: 'greece',
+                name: 'Grekland',
+                flag: '🇬🇷',
+                wallColor: 0x0369a1,
+                floorColor: 0xe2e8f0,
+                accentHex: 0x38bdf8,
+                code: '9462',
+                hint: '9 ränder på flaggan, 4 kolonner, 6 oliver och 2 ugglor → 9462.',
+                objects: [
+                    { id: 'g1', emoji: '🇬🇷', title: 'Greklands Flagga', desc: 'Räkna ränderna (5 blå + 4 vita) på Greklands flagga.', clue: '🇬🇷 = 5 + 4 ränder', color: 0x0284c7 },
+                    { id: 'g2', emoji: '🏛️', title: 'Parthenon-modell', desc: 'En marmorkolonn i varje hörn av templet.', clue: '🏛️ = Tempelhörnen', color: 0xffffff },
+                    { id: 'g3', emoji: '🫒', title: 'Kalamata-oliver', desc: 'En halv dussin mogna oliver i en lerskål.', clue: '🫒 = Ett halvt dussin', color: 0x10b981 },
+                    { id: 'g4', emoji: '🦉', title: 'Athenas Ugglor', desc: 'Ett par vishetsugglor vakar i mörkret.', clue: '🦉 = Ett par ugglor', color: 0xfacc15 },
+                    { id: 'g5', emoji: '⚡', title: 'Zeus Blixt', desc: 'Inristat i marmorn: 🇬🇷 → 🏛️ → 🫒 → 🦉', clue: 'Ordning: 🇬🇷→🏛️→🫒→🦉', color: 0xf43f5e }
+                ]
+            },
+            {
+                id: 'spain',
+                name: 'Spanien',
+                flag: '🇪🇸',
+                wallColor: 0xb91c1c,
+                floorColor: 0x78350f,
+                accentHex: 0xfacc15,
+                code: '6285',
+                hint: '6 strängar på gitarren, 2 kastanjetter, 8 churros och 5 solfjädrar → 6285.',
+                objects: [
+                    { id: 's1', emoji: '🎸', title: 'Spansk Flamencogitarr', desc: 'En klassisk akustisk gitarr har lika många strängar som en kub har sidor.', clue: '🎸 = Gitarrens strängar', color: 0xf59e0b },
+                    { id: 's2', emoji: '💃', title: 'Kastanjetter', desc: 'Man håller en kastanjett i varje hand när man dansar flamenco.', clue: '💃 = En i varje hand', color: 0xef4444 },
+                    { id: 's3', emoji: '🥨', title: 'Churros con Chocolate', desc: 'Dubbelt så många churros som det finns hjul på en bil.', clue: '🥨 = 4 × 2 churros', color: 0xd97706 },
+                    { id: 's4', emoji: '🪭', title: 'Andalusiska Solfjädrar', desc: 'Lika många solfjädrar som världsdelar på den olympiska flaggan.', clue: '🪭 = OS-ringarna', color: 0xfacc15 },
+                    { id: 's5', emoji: '🌞', title: 'Soluret i Sevilla', desc: 'Visar sista ordningen: 🎸 → 💃 → 🥨 → 🪭', clue: 'Ordning: 🎸→💃→🥨→🪭', color: 0x10b981 }
+                ]
+            }
+        ];
+
+        // =========================================================
+        // 3. THREE.JS 3D-SCEN, RUM & 3D-KARAKTÄR (Chloé, Hevin, Leyla)
+        // =========================================================
+        let scene, camera, renderer, roomGroup, avatarGroup;
+        let raycaster = new THREE.Raycaster();
+        let mouse = new THREE.Vector2();
+        let interactiveMeshes = [];
+
+        // Kamerakontroll
+        let isDragging = false;
+        let dragDistance = 0;
+        let prevPointer = { x: 0, y: 0 };
+        let camYaw = 0;
+        let camPitch = 0.25;
+
+        // Speltillstånd
+        let selectedCharKey = 'chloe';
+        let selectedLevel = 1;
+        let selectedMathMode = 'mult'; // 'mult' | 'div' | 'mix'
+        let activeCountries = [];
+        let currentCountryIdx = 0;
+        let foundClues = [];
+        let elapsedSeconds = 0;
+        let timerInterval = null;
+        let isPlaying = false;
+        let avatarTargetPos = new THREE.Vector3(0, 0, 2.5);
+        let currentRoomRuntime = null;
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x070b14);
+            scene.fog = new THREE.FogExp2(0x070b14, 0.025);
+
+            camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 100);
+            updateCamera();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Ljus
+            scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.0);
+            dirLight.position.set(6, 14, 8);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            roomGroup = new THREE.Group();
+            scene.add(roomGroup);
+
+            avatarGroup = new THREE.Group();
+            scene.add(avatarGroup);
+
+            build3DAvatar(CHARACTERS[selectedCharKey]);
+            build3DRoom(generateMathCountry(COUNTRIES[0]));
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('resize', onResize);
+        }
+
+        function build3DAvatar(charData) {
+            while (avatarGroup.children.length > 0) avatarGroup.remove(avatarGroup.children[0]);
+
+            const baseMat = new THREE.MeshStandardMaterial({ color: charData.baseColor, roughness: 0.45 });
+            const fillMat = new THREE.MeshStandardMaterial({ color: charData.fillingColor, roughness: 0.5 });
+            const topMat = new THREE.MeshStandardMaterial({ color: charData.toppingColor, roughness: 0.3, metalness: 0.15 });
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+
+            if (charData.pastryType === 'macaron') {
+                // Fransk Macaron: Undre skal, krämigt mellanlager, övre skal + hallon
+                const bottomShell = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.45, 0.22, 28), baseMat);
+                bottomShell.position.y = 0.16;
+                bottomShell.castShadow = true;
+                avatarGroup.add(bottomShell);
+
+                const cream = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.16, 28), fillMat);
+                cream.position.y = 0.35;
+                avatarGroup.add(cream);
+
+                const topShell = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.24, 28), baseMat);
+                topShell.position.y = 0.55;
+                topShell.castShadow = true;
+                avatarGroup.add(topShell);
+
+                const berry = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 18), topMat);
+                berry.position.y = 0.74;
+                avatarGroup.add(berry);
+            } else if (charData.pastryType === 'kleicha') {
+                // Kurdisk Kleicha: Rund, mönstrad gyllene kaka med dadelfyllning & Roj-sol
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.52, 0.38, 28), baseMat);
+                body.position.y = 0.24;
+                body.castShadow = true;
+                avatarGroup.add(body);
+
+                const dateRing = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.05, 12, 28), fillMat);
+                dateRing.rotation.x = Math.PI / 2;
+                dateRing.position.y = 0.24;
+                avatarGroup.add(dateRing);
+
+                const sunDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 21), topMat);
+                sunDisc.position.y = 0.45;
+                avatarGroup.add(sunDisc);
+            } else {
+                // Turkisk Baklava: Lager-på-lager av gyllene filodeg & grön pistasch
+                const bottomLayer = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.20, 0.78), baseMat);
+                bottomLayer.position.y = 0.15;
+                bottomLayer.castShadow = true;
+                avatarGroup.add(bottomLayer);
+
+                const pistachioLayer = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.16, 0.74), fillMat);
+                pistachioLayer.position.y = 0.33;
+                avatarGroup.add(pistachioLayer);
+
+                const topLayer = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.20, 0.78), baseMat);
+                topLayer.position.y = 0.51;
+                topLayer.castShadow = true;
+                avatarGroup.add(topLayer);
+
+                const pistachioSprinkle = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.12, 16), topMat);
+                pistachioSprinkle.position.y = 0.66;
+                avatarGroup.add(pistachioSprinkle);
+            }
+
+            // Söta små bakelse-ögon framtill så man ser var "gubben" tittar!
+            const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), eyeMat);
+            leftEye.position.set(-0.14, 0.36, 0.45);
+            avatarGroup.add(leftEye);
+
+            const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), eyeMat);
+            rightEye.position.set(0.14, 0.36, 0.45);
+            avatarGroup.add(rightEye);
+
+            avatarGroup.position.copy(avatarTargetPos);
+        }
+
+        function build3DRoom(country) {
+            while (roomGroup.children.length > 0) roomGroup.remove(roomGroup.children[0]);
+            interactiveMeshes = [];
+
+            // Golv
+            const floor = new THREE.Mesh(
+                new THREE.BoxGeometry(16, 0.4, 16),
+                new THREE.MeshStandardMaterial({ color: country.floorColor, roughness: 0.6 })
+            );
+            floor.position.y = -0.2;
+            floor.receiveShadow = true;
+            roomGroup.add(floor);
+
+            // Bakre vägg & sidoväggar
+            const wallMat = new THREE.MeshStandardMaterial({ color: country.wallColor, roughness: 0.7 });
+            const backWall = new THREE.Mesh(new THREE.BoxGeometry(16, 7, 0.4), wallMat);
+            backWall.position.set(0, 3.3, -6.5);
+            roomGroup.add(backWall);
+
+            const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7, 16), wallMat);
+            leftWall.position.set(-7.8, 3.3, 0);
+            roomGroup.add(leftWall);
+
+            const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.4, 7, 16), wallMat);
+            rightWall.position.set(7.8, 3.3, 0);
+            roomGroup.add(rightWall);
+
+            // 3D-Dörr i mitten av bakväggen
+            const doorFrame = new THREE.Mesh(
+                new THREE.BoxGeometry(2.6, 4.2, 0.5),
+                new THREE.MeshStandardMaterial({ color: country.accentHex, metalness: 0.6, roughness: 0.3 })
+            );
+            doorFrame.position.set(0, 2.1, -6.25);
+            roomGroup.add(doorFrame);
+
+            const doorInner = new THREE.Mesh(
+                new THREE.BoxGeometry(2.1, 3.9, 0.55),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+            );
+            doorInner.position.set(0, 1.95, -6.22);
+            roomGroup.add(doorInner);
+
+            // 5 Piedestaler + Svävande 3D-artefakter (inkl. gömt föremål vid sidoväggen)
+            const spots = [
+                { x: -4.4, z: -3.2, standX: -3.2, standZ: -2.4 },
+                { x: -2.0, z: -4.2, standX: -1.6, standZ: -3.0 },
+                { x:  2.0, z: -4.2, standX:  1.6, standZ: -3.0 },
+                { x:  4.4, z: -3.2, standX:  3.2, standZ: -2.4 },
+                { x: -6.4, z:  1.2, standX: -5.1, standZ:  1.2 }
+            ];
+
+            country.objects.forEach((obj, idx) => {
+                const pos = spots[idx];
+
+                // Piedestal
+                const ped = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.55, 0.68, 1.1, 20),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+                );
+                ped.position.set(pos.x, 0.55, pos.z);
+                ped.castShadow = true;
+                roomGroup.add(ped);
+
+                // Svävande, klickbar 3D-kristall
+                const gemGeo = idx % 2 === 0
+                    ? new THREE.OctahedronGeometry(0.45)
+                    : new THREE.DodecahedronGeometry(0.42);
+                const gemMat = new THREE.MeshStandardMaterial({
+                    color: obj.color,
+                    emissive: obj.color,
+                    emissiveIntensity: 0.35,
+                    roughness: 0.2,
+                    metalness: 0.3
+                });
+                const gem = new THREE.Mesh(gemGeo, gemMat);
+                gem.position.set(pos.x, 1.65, pos.z);
+                gem.userData = {
+                    objData: obj,
+                    standPos: new THREE.Vector3(pos.standX, 0, pos.standZ),
+                    baseY: 1.65
+                };
+                roomGroup.add(gem);
+                interactiveMeshes.push(gem);
+            });
+        }
+
+        // =========================================================
+        // 4. UI-FUNKTIONER & SPELFLÖDE
+        // =========================================================
+        function selectCharacter(charKey) {
+            selectedCharKey = charKey;
+            ['chloe', 'hevin', 'leyla'].forEach(k => {
+                document.getElementById(`char-${k}`).classList.toggle('char-selected', k === charKey);
+            });
+            if (avatarGroup) build3DAvatar(CHARACTERS[charKey]);
+            playTone(523.25, 'sine', 0.1);
+        }
+
+        function selectLevel(lvl) {
+            selectedLevel = lvl;
+            [1, 2, 3].forEach(l => {
+                document.getElementById(`lvl-${l}`).classList.toggle('char-selected', l === lvl);
+            });
+            playTone(587.33, 'sine', 0.1);
+        }
+
+        function selectMathMode(mode) {
+            selectedMathMode = mode;
+            ['mult', 'div', 'mix'].forEach(m => {
+                document.getElementById(`math-${m}`).classList.toggle('char-selected', m === mode);
+            });
+            playTone(659.25, 'sine', 0.1);
+        }
+
+        // Skapa unika mattetal för varje siffra (0-9) baserat på valt räknesätt!
+        function createMathExpression(digit, mode, stepIndex) {
+            const actualMode = mode === 'mix'
+                ? ['mult', 'div', 'add', 'sub'][stepIndex % 4]
+                : mode;
+
+            if (actualMode === 'mult') {
+                const factorPairs = {
+                    0: ['0 × 7', '9 × 0'],
+                    1: ['1 × 1', '1 × 9'],
+                    2: ['2 × 1', '1 × 2'],
+                    3: ['3 × 1', '1 × 3'],
+                    4: ['2 × 2', '4 × 1'],
+                    5: ['5 × 1', '1 × 5'],
+                    6: ['2 × 3', '3 × 2'],
+                    7: ['7 × 1', '1 × 7'],
+                    8: ['2 × 4', '4 × 2'],
+                    9: ['3 × 3', '9 × 1']
+                };
+                const list = factorPairs[digit];
+                return list[stepIndex % list.length];
+            }
+
+            if (actualMode === 'div') {
+                const divisors = [2, 3, 4, 5, 6];
+                const d = divisors[stepIndex % divisors.length];
+                const dividend = digit * d;
+                return `${dividend} ÷ ${d}`;
+            }
+
+            if (actualMode === 'add') {
+                const a = Math.floor(digit / 2);
+                const b = digit - a;
+                return `${a} + ${b}`;
+            }
+
+            // sub (minus)
+            const extra = 4 + (stepIndex % 5);
+            return `${digit + extra} − ${extra}`;
+        }
+
+        // Bygg om ett lands ledtrådar med riktiga mattetal för den 4-siffriga koden
+        function generateMathCountry(baseCountry) {
+            const digits = baseCountry.code.split('').map(Number);
+            const mathObjs = [];
+            const icons = [];
+
+            for (let i = 0; i < 4; i++) {
+                const src = baseCountry.objects[i];
+                const expr = createMathExpression(digits[i], selectedMathMode, i);
+                icons.push(src.emoji);
+                mathObjs.push({
+                    ...src,
+                    desc: `${src.desc} För att få fram denna siffra måste du räkna ut mattetalet: ${expr} = ?`,
+                    clue: `${src.emoji} = ${expr}`
+                });
+            }
+
+            // Femte föremålet avslöjar alltid rätt ordning på de 4 mattetalen!
+            const fifthSrc = baseCountry.objects[4];
+            mathObjs.push({
+                ...fifthSrc,
+                desc: `Gömt vid sidoväggen! Koden bildas genom att räkna ut mattetalen i ordningen: ${icons.join(' → ')}`,
+                clue: `Ordning: ${icons.join('→')}`
+            });
+
+            const modeLabel = selectedMathMode === 'mult' ? 'Gånger' : selectedMathMode === 'div' ? 'Delat med' : 'Blandad matte';
+            return {
+                ...baseCountry,
+                objects: mathObjs,
+                hint: `(${modeLabel}) Räkna ut: ${mathObjs[0].clue}, ${mathObjs[1].clue}, ${mathObjs[2].clue}, ${mathObjs[3].clue} → ${baseCountry.code}.`
+            };
+        }
+
+        function startGame() {
+            // Level 1 = 4 länder, Level 2 = 6 länder, Level 3 = 8 länder
+            const count = selectedLevel === 1 ? 4 : selectedLevel === 2 ? 6 : 8;
+            activeCountries = COUNTRIES.slice(0, count);
+            currentCountryIdx = 0;
+            elapsedSeconds = 0;
+            isPlaying = true;
+
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            document.getElementById('game-hud').classList.add('flex');
+            document.getElementById('game-footer').classList.remove('hidden');
+            document.getElementById('game-footer').classList.add('flex');
+
+            loadCurrentCountry();
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isPlaying) return;
+                elapsedSeconds++;
+                const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+                const s = String(elapsedSeconds % 60).padStart(2, '0');
+                document.getElementById('hud-timer').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function returnToSetup() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('victory-modal').classList.remove('flex');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('game-footer').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+        }
+
+        function loadCurrentCountry() {
+            const rawCountry = activeCountries[currentCountryIdx];
+            const country = generateMathCountry(rawCountry);
+            currentRoomRuntime = country;
+            const charObj = CHARACTERS[selectedCharKey];
+            foundClues = [];
+            avatarTargetPos.set(0, 0, 2.5);
+
+            build3DRoom(country);
+
+            const mathTitle = selectedMathMode === 'mult' ? '✖️ Gånger' : selectedMathMode === 'div' ? '➗ Delat' : '🎲 Blandad';
+            document.getElementById('hud-char-badge').textContent = charObj.emoji;
+            document.getElementById('hud-country-title').textContent = `${country.flag} ${country.name} (${currentCountryIdx + 1}/${activeCountries.length})`;
+            document.getElementById('hud-level-badge').textContent = `Level ${selectedLevel} • ${mathTitle}`;
+            document.getElementById('hud-char-name').textContent = `Hjältinna: ${charObj.name} • Räkna ut mattetalen på 3D-föremålen!`;
+            document.getElementById('door-code-input').value = '';
+            document.getElementById('hud-door-icon').textContent = '🚪';
+
+            document.getElementById('hud-door-label').textContent =
+                currentCountryIdx < activeCountries.length - 1
+                    ? `Låst 3D-Port till ${activeCountries[currentCountryIdx + 1].name} ${activeCountries[currentCountryIdx + 1].flag}`
+                    : 'Frihetens Sista 3D-Port 🌍';
+
+            // Rendera framstegspiller
+            const pills = document.getElementById('hud-progress-pills');
+            pills.innerHTML = '';
+            activeCountries.forEach((c, i) => {
+                const span = document.createElement('span');
+                span.className = `px-2 py-0.5 rounded-lg text-xs font-bold ${
+                    i < currentCountryIdx ? 'bg-emerald-500/30 text-emerald-300' :
+                    i === currentCountryIdx ? 'bg-amber-500/30 text-amber-200 border border-amber-400' :
+                    'bg-slate-800 text-slate-500'
+                }`;
+                span.textContent = `${c.flag} ${i < currentCountryIdx ? '✓' : ''}`;
+                pills.appendChild(span);
+            });
+
+            renderCluesBar();
+        }
+
+        function renderCluesBar() {
+            const bar = document.getElementById('hud-clues');
+            if (foundClues.length === 0) {
+                bar.innerHTML = `<span class="text-xs text-slate-400 italic">Vrid 3D-kameran och leta efter alla 5 gömda föremål i rummet...</span>`;
+                return;
+            }
+            bar.innerHTML = '';
+            foundClues.forEach(c => {
+                const tag = document.createElement('span');
+                tag.className = 'bg-amber-500/20 border border-amber-400/50 text-amber-200 px-2 py-0.5 rounded-lg text-xs font-bold';
+                tag.textContent = `${c.emoji} ${c.clue}`;
+                bar.appendChild(tag);
+            });
+        }
+
+        function inspect3DObject(objData, standPos) {
+            // Flytta 3D-tjejen fram till föremålet!
+            avatarTargetPos.copy(standPos);
+            playTone(659.25, 'sine', 0.14);
+
+            if (!foundClues.some(c => c.id === objData.id)) {
+                foundClues.push(objData);
+                renderCluesBar();
+            }
+
+            document.getElementById('obj-modal-emoji').textContent = objData.emoji;
+            document.getElementById('obj-modal-title').textContent = objData.title;
+            document.getElementById('obj-modal-desc').textContent = objData.desc;
+            document.getElementById('obj-modal-clue').textContent = `📝 Sparat: ${objData.clue}`;
+
+            const modal = document.getElementById('object-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeObjectModal() {
+            const modal = document.getElementById('object-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function checkDoorCode() {
+            const input = document.getElementById('door-code-input');
+            const val = input.value.trim();
+            const country = currentRoomRuntime || activeCountries[currentCountryIdx];
+
+            if (val === country.code) {
+                playTone(523.25, 'sine', 0.12, 0);
+                playTone(659.25, 'sine', 0.12, 0.1);
+                playTone(783.99, 'sine', 0.25, 0.2);
+
+                document.getElementById('hud-door-icon').textContent = '🔓';
+                avatarTargetPos.set(0, 0, -4.5);
+
+                if (currentCountryIdx === activeCountries.length - 1) {
+                    isPlaying = false;
+                    clearInterval(timerInterval);
+                    const charName = CHARACTERS[selectedCharKey].name;
+                    document.getElementById('win-headline').textContent = `🎉 ${charName.toUpperCase()} KLARADE LEVEL ${selectedLevel}!`;
+                    document.getElementById('win-summary').textContent = `Du och ${charName} flydde från alla ${activeCountries.length} länder i 3D!`;
+                    document.getElementById('win-final-time').textContent = document.getElementById('hud-timer').textContent;
+                    const winModal = document.getElementById('victory-modal');
+                    winModal.classList.remove('hidden');
+                    winModal.classList.add('flex');
+                } else {
+                    const nextC = activeCountries[currentCountryIdx + 1];
+                    document.getElementById('next-modal-title').textContent = `${country.flag} ${country.name} upplåst!`;
+                    document.getElementById('next-modal-desc').textContent = `${CHARACTERS[selectedCharKey].name} öppnade dörren med koden ${country.code}! Nästa stopp: ${nextC.name} ${nextC.flag}.`;
+                    const nextModal = document.getElementById('next-room-modal');
+                    nextModal.classList.remove('hidden');
+                    nextModal.classList.add('flex');
+                }
+            } else {
+                playTone(175, 'sawtooth', 0.25);
+                input.classList.add('border-rose-500');
+                document.getElementById('hud-status-msg').textContent = '❌ Fel kod! Klicka på 3D-föremålen eller tryck 💡 Ledtråd.';
+                setTimeout(() => input.classList.remove('border-rose-500'), 700);
+            }
+        }
+
+        function advanceToNextCountry() {
+            const nextModal = document.getElementById('next-room-modal');
+            nextModal.classList.add('hidden');
+            nextModal.classList.remove('flex');
+            currentCountryIdx++;
+            loadCurrentCountry();
+        }
+
+        function showRoomHint() {
+            const country = currentRoomRuntime || activeCountries[currentCountryIdx];
+            playTone(440, 'triangle', 0.12);
+            document.getElementById('hud-status-msg').textContent = `💡 ${CHARACTERS[selectedCharKey].name}s matte-tips: ${country.hint}`;
+        }
+
+        // =========================================================
+        // 5. 3D KAMERA, RAYCASTING & ANIMATION LOOP
+        // =========================================================
+        function updateCamera() {
+            const dist = 10.5;
+            camera.position.x = Math.sin(camYaw) * dist;
+            camera.position.z = Math.cos(camYaw) * dist;
+            camera.position.y = 4.2 + camPitch * 4;
+            camera.lookAt(0, 1.4, -2.5);
+        }
+
+        function onPointerDown(e) {
+            isDragging = true;
+            dragDistance = 0;
+            prevPointer = { x: e.clientX, y: e.clientY };
+        }
+
+        function onPointerMove(e) {
+            if (!isDragging) return;
+            const dx = e.clientX - prevPointer.x;
+            const dy = e.clientY - prevPointer.y;
+            dragDistance += Math.abs(dx) + Math.abs(dy);
+            prevPointer = { x: e.clientX, y: e.clientY };
+
+            camYaw = Math.max(-1.35, Math.min(1.35, camYaw - dx * 0.006));
+            camPitch = Math.max(-0.1, Math.min(0.65, camPitch + dy * 0.004));
+            updateCamera();
+        }
+
+        function onPointerUp(e) {
+            if (isDragging && dragDistance < 8 && isPlaying) {
+                // Klick i 3D-scenen!
+                mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera);
+
+                const hits = raycaster.intersectObjects(interactiveMeshes, false);
+                if (hits.length > 0) {
+                    const hitObj = hits[0].object;
+                    inspect3DObject(hitObj.userData.objData, hitObj.userData.standPos);
+                }
+            }
+            isDragging = false;
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = Date.now() * 0.003;
+
+            // Rotera och sväva de 4 interaktiva 3D-artefakterna
+            interactiveMeshes.forEach((mesh, i) => {
+                mesh.rotation.y += 0.02;
+                mesh.position.y = mesh.userData.baseY + Math.sin(t + i) * 0.14;
+            });
+
+            // Mjuk förflyttning av 3D-karaktären (Chloé, Hevin eller Leyla)
+            if (avatarGroup) {
+                avatarGroup.position.lerp(avatarTargetPos, 0.08);
+                avatarGroup.position.y = Math.abs(Math.sin(t * 2)) * 0.05;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        document.getElementById('door-code-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkDoorCode();
+        });
+
+        window.onload = function () {
+            initThree();
+            animate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Evidence and scratch never enter the product repo (workspace-convention).
+.audits/
+.tmp/
+.playwright-mcp/
+*.png
+*.log
